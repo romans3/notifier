@@ -319,43 +319,6 @@ class Notifier_Dispatch(hass.Hass):
                     pass
                 self.log(sys.exc_info())
 
-        # --- IMAGE NOTIFICATION (notify.telegram) - stile originale, con nome assistente dinamico ---
-        if "image" in data and data["image"]:
-            try:
-                # Nome assistente dinamico (es. Jarvis, Pippo, ecc.)
-                assistant_name = self.get_state(self.personal_assistant_name) or ""
-                now = self.datetime().strftime("%H:%M:%S")
-
-                # TITOLO: se lo passa lo script, usiamo quello; altrimenti costruiamo [Assistente - HH:MM:SS]
-                title = data.get("title", "")
-                if not title or title.strip() == "":
-                    if assistant_name:
-                        title = f"[{assistant_name} - {now}]"
-                    else:
-                        title = f"[{now}]"
-
-                # MESSAGGIO: prendiamo quello passato dallo script, sapendo che non è mai vuoto (messo in sicurezza sopra)
-                msg = data.get("message", " ")
-                if not msg or msg.strip() == "":
-                    msg = " "
-
-                # Messaggio finale nello stile originale: titolo in grassetto + newline + testo
-                final_message = f"*{title}*\n{msg}"
-
-                self.log(f"Invio immagine via notify.telegram: {data['image']}", level="INFO")
-
-                self.call_service(
-                    "notify/telegram",
-                    message=final_message,
-                    data={
-                        "photo": data["image"],
-                        "caption": final_message,  # caption sotto la foto
-                    }
-                )
-
-            except Exception as ex:
-                self.log(f"Errore invio immagine notify.telegram: {ex}", level="ERROR")
-
         # TTS
         if useTTS:
             # GOOGLE
