@@ -71,7 +71,7 @@ class Notification_Manager(hass.Hass):
         discord = data["discord"]
         notify_vector = self.check_notifier(self.split_device_list(str(data["notify"])),self.split_device_list(str(notify_name)))
         ########## SAVE IN INPUT_TEXT ###########
-        self.set_state(self.text_last_message, state = message[:245])
+        self.call_service("input_text/set_value", entity_id=self.text_last_message, value=message[:245])
         #########################################
         for item in notify_vector:
             if item.find("notify.") == -1:
