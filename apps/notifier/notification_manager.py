@@ -104,6 +104,7 @@ class Notification_Manager(hass.Hass):
                 if valid_image and image.startswith("http"):
                     extra_data["photo"] = {
                         "url": image,
+                        "verify_ssl": False,
                         "caption": caption_finale
                     }
 
@@ -120,8 +121,7 @@ class Notification_Manager(hass.Hass):
 
                 # INVIO
                 if valid_image:
-                    # ⚠️ NON inviare message="" → causa timeout
-                    self.call_service(item, data=extra_data)
+                    self.call_service(item, message=caption_finale, data=extra_data)
 
                 else:
                     # Nessuna immagine → invio normale
@@ -137,7 +137,6 @@ class Notification_Manager(hass.Hass):
                         extra_data.update({"body":
                                            {"text": messaggio }
                                           } )
-                        #dict[extra_data]["body"]["text"]= messaggio 
                     if image != "":
                         extra_data.update({"image":
                                            {"url": image }
@@ -200,11 +199,6 @@ class Notification_Manager(hass.Hass):
                         messaggio = titolo.replace("*","") + " " + messaggio
                 else:
                     messaggio = titolo.replace("*","") + " " + messaggio
-                # if image != "":
-                #     extra_data.update({"images":image})
-                # if extra_data:
-                #    self.call_service( item, message = messaggio, data = extra_data)
-                #else:
                 self.call_service( item, message = messaggio)
             #### MAIL ###########################
             elif item.find("mail") != -1:
